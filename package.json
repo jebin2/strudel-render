@@ -1,0 +1,31 @@
+{
+  "name": "strudel-render",
+  "version": "0.1.0",
+  "description": "Render a Strudel pattern string to an audio file, headless. Pure renderer: whether the output loops is a matter of the config you pass, not a mode the library owns.",
+  "type": "module",
+  "main": "src/render.mjs",
+  "bin": {
+    "strudel-render": "src/cli.mjs"
+  },
+  "files": [
+    "src",
+    "dist",
+    "scripts"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepare": "node scripts/build.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@strudel/core": "^1.2.6",
+    "@strudel/mini": "^1.2.6",
+    "@strudel/transpiler": "^1.2.6",
+    "@strudel/webaudio": "^1.3.0",
+    "playwright-core": "^1.61.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.1"
+  },
+  "license": "MIT"
+}
