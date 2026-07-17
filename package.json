@@ -1,6 +1,6 @@
 {
   "name": "strudel-render",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Render a Strudel pattern string to an audio file, headless. Pure renderer: whether the output loops is a matter of the config you pass, not a mode the library owns.",
   "type": "module",
   "main": "src/render.mjs",

@@ -42,6 +42,23 @@ test('synth-only render is the configured length and not silent', async (t) => {
   await rm(dir, { recursive: true, force: true });
 });
 
+test('an orbit effect (.room) still sounds', async (t) => {
+  // Regression: bundling the packages' prebuilt dists duplicated superdough's
+  // audio-context cache, so any layer with .room()/.delay() died on a
+  // cross-context connect and rendered silent.
+  const dir = await mkdtemp(join(tmpdir(), 'sr-test-'));
+  const out = join(dir, 'room.wav');
+  try {
+    await renderStrudel({ code: 'note("c3 e3 g3").s("sawtooth").gain(0.4).room(0.6)', out, cycles: 4, cps: 0.5 });
+  } catch (err) {
+    await rm(dir, { recursive: true, force: true });
+    t.skip(`renderer unavailable in this env: ${err.message}`);
+    return;
+  }
+  assert.ok(await meanVolumeDb(out) > -60, 'reverbed layer is audible, not silence');
+  await rm(dir, { recursive: true, force: true });
+});
+
 test('a seam crossfade keeps the loop length exact', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'sr-test-'));
   const out = join(dir, 'loop.wav');
