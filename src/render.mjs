@@ -26,6 +26,9 @@ function resolveChromium(executablePath) {
  * @param {number} [opts.cps=0.5]      Cycles per second. Loop length = cycles / cps seconds.
  * @param {number} [opts.sampleRate=44100]
  * @param {string[]} [opts.sampleMaps] Sample-map URLs to load first. Empty = synth-only, no network.
+ * @param {boolean} [opts.soundfonts=false] Register General MIDI soundfont instruments
+ *   (gm_* sounds — pads, strings, piano...). Their audio is fetched on demand, so
+ *   a render that uses them needs network.
  * @param {number} [opts.seamCrossfade=0] Seconds; >0 crossfades the loop point so it does not click.
  * @param {number|null} [opts.loudnessDb=null] If set, loudnorm integrated-loudness target (e.g. -18).
  * @param {string} [opts.executablePath] Chromium binary. Else $STRUDEL_RENDER_CHROMIUM, else /usr/bin/chromium.
@@ -35,7 +38,7 @@ export async function renderStrudel(opts) {
   const {
     code, out,
     cycles = 4, cps = 0.5, sampleRate = 44100,
-    sampleMaps = [], seamCrossfade = 0, loudnessDb = null,
+    sampleMaps = [], soundfonts = false, seamCrossfade = 0, loudnessDb = null,
     executablePath,
   } = opts;
   if (!code) throw new Error('renderStrudel: `code` is required');
@@ -54,6 +57,7 @@ export async function renderStrudel(opts) {
     await page.goto(pathToFileURL(HOST).href);
     await page.waitForFunction('window.strudelRender && typeof window.strudelRender.init === "function"');
     await page.evaluate(() => window.strudelRender.init());
+    if (soundfonts) await page.evaluate(() => window.strudelRender.loadSoundfonts());
     for (const url of sampleMaps) {
       await page.evaluate((u) => window.strudelRender.loadSamples(u), url);
     }

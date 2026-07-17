@@ -51,6 +51,7 @@ echo '{"code":"note(\"c a f e\").s(\"sawtooth\")","out":"bed.mp3","cycles":4}' |
 | `cps`           | `0.5`          | Cycles per second. Loop length = `cycles / cps` seconds.       |
 | `sampleRate`    | `44100`        |                                                                |
 | `sampleMaps`    | `[]`           | Sample-map URLs to load first. Empty = synth-only, no network. |
+| `soundfonts`    | `false`        | Register General MIDI instruments (`gm_*`). Fetched on demand. |
 | `seamCrossfade` | `0`            | Seconds; `>0` crossfades the loop point so it does not click.  |
 | `loudnessDb`    | `null`         | If set, `loudnorm` integrated-loudness target (e.g. `-18`).    |
 | `executablePath`| system chromium| Chromium binary; else `$STRUDEL_RENDER_CHROMIUM`.              |
@@ -58,5 +59,8 @@ echo '{"code":"note(\"c a f e\").s(\"sawtooth\")","out":"bed.mp3","cycles":4}' |
 ## Notes
 
 Synth voices (oscillators, filters, LFOs, envelopes) render with no network.
-Sample banks — e.g. drum machines like `RolandTR909` — need their map loaded
-first via `sampleMaps`; the audio is then fetched on demand.
+Everything sampled fetches on demand and therefore needs network: sample banks
+(e.g. drum machines like `RolandTR909`) via `sampleMaps`, and General MIDI
+instruments (`gm_pad_warm`, `gm_string_ensemble_1`, ...) via `soundfonts: true`.
+A sound name that does not exist renders as silence, not as an error — check
+names against `soundfontList` when output is unexpectedly quiet.

@@ -4,13 +4,23 @@ import { evaluate } from '@strudel/transpiler';
 import { evalScope } from '@strudel/core';
 import * as core from '@strudel/core';
 import * as mini from '@strudel/mini';
+import * as tonal from '@strudel/tonal';
 import * as webaudio from '@strudel/webaudio';
+import { registerSoundfonts } from '@strudel/soundfonts';
 
-// Register the pattern vocabulary and the built-in synth voices. Sample banks
-// are opt-in via loadSamples — a synth-only render needs no network at all.
+// Register the pattern vocabulary (incl. chords/voicings from tonal) and the
+// built-in synth voices. Everything beyond synthesis is opt-in: soundfonts and
+// sample banks fetch audio on demand, so a synth-only render needs no network.
 async function init() {
-  await evalScope(core, mini, webaudio);
+  await evalScope(core, mini, tonal, webaudio);
   if (webaudio.registerSynthSounds) await webaudio.registerSynthSounds();
+  return true;
+}
+
+// General MIDI instruments (pads, strings, choirs, piano...). Registration is
+// instant; each instrument's data is fetched lazily when a pattern uses it.
+async function loadSoundfonts() {
+  await registerSoundfonts();
   return true;
 }
 
@@ -31,4 +41,4 @@ async function render({ code, endCycles, cps, sampleRate }) {
   return true;
 }
 
-window.strudelRender = { init, loadSamples, render };
+window.strudelRender = { init, loadSoundfonts, loadSamples, render };
