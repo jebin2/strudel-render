@@ -61,8 +61,11 @@ export async function renderStrudel(opts) {
     for (const url of sampleMaps) {
       await page.evaluate((u) => window.strudelRender.loadSamples(u), url);
     }
+    // The offline render takes time proportional to the audio it produces:
+    // a flat 120s starved any track longer than a few minutes. Two seconds
+    // of budget per rendered second, with the old flat value as the floor.
     const [download] = await Promise.all([
-      page.waitForEvent('download', { timeout: 120000 }),
+      page.waitForEvent('download', { timeout: Math.max(120000, (cycles / cps) * 2000) }),
       page.evaluate((a) => window.strudelRender.render(a),
         { code, endCycles: cycles, cps, sampleRate }),
     ]);
